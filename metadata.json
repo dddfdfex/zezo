@@ -1,0 +1,5 @@
+{
+  "name": "مستشفى الرازي - نظام المخزون",
+  "description": "نظام إدارة المخزون والطلبيات لمستشفى الرازي التخصصي - يعمل بدون إنترنت (Powered by Alzoz OS)",
+  "requestFramePermissions": []
+}

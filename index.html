@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المخزون - مستشفى الرازي التخصصي</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        medical: {
+                            50: '#f0fdf4', 100: '#dcfce7', 500: '#10b981',
+                            600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react-router-dom": "https://esm.sh/react-router-dom@^7.11.0",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
+    "react/": "https://esm.sh/react@^19.2.3/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="text-slate-800 h-screen flex flex-col">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-slate-100 via-medical-50 to-emerald-100">
+        <div class="bg-white w-full max-w-lg rounded-[2rem] shadow-2xl overflow-hidden flex flex-col border border-white/60 relative z-10">
+            <!-- Header -->
+            <div class="bg-slate-800 p-10 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
+                <div class="flex justify-center mb-4 relative z-10 items-center gap-3">
+                    <div class="relative flex items-center justify-center bg-medical-600 text-white rounded-xl shadow-lg w-16 h-16">
+                        <i data-lucide="activity" class="w-10 h-10"></i>
+                        <i data-lucide="shield-plus" class="absolute -top-1 -right-1 text-emerald-200 w-5 h-5"></i>
+                    </div>
+                    <div class="text-right">
+                        <h1 class="font-bold leading-tight text-3xl text-white" id="login-hospital-name">مستشفى الرازي</h1>
+                        <p class="text-sm text-emerald-100 font-medium tracking-wide">التخصصي</p>
+                    </div>
+                </div>
+                <p class="text-slate-400 text-sm font-medium">نظام آمن لإدارة المخزون الطبي والطلبيات</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-100">
+                <button onclick="App.toggleLoginTab('staff')" id="tab-staff" class="flex-1 py-4 text-sm font-bold flex items-center justify-center gap-2 transition-colors text-medical-600 bg-white border-b-2 border-medical-600">
+                    <i data-lucide="scan-line" class="w-4 h-4"></i> دخول الموظفين
+                </button>
+                <button onclick="App.toggleLoginTab('admin')" id="tab-admin" class="flex-1 py-4 text-sm font-bold flex items-center justify-center gap-2 transition-colors text-slate-400 bg-slate-50">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i> دخول الإدارة
+                </button>
+            </div>
+
+            <div class="p-10">
+                <div id="login-error" class="hidden mb-6 p-4 bg-red-50 text-red-700 rounded-2xl text-sm font-bold text-center border border-red-100"></div>
+
+                <!-- Staff Form -->
+                <form id="form-staff" onsubmit="App.handleLogin(event, 'staff')" class="space-y-6">
+                    <div class="text-center mb-6">
+                        <h3 class="text-xl font-bold text-slate-800">أهلاً بك!</h3>
+                        <p class="text-slate-500 text-sm">أدخل الكود الخاص بك لتسجيل الدخول</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-600 mb-2">كود الموظف</label>
+                        <div class="relative group">
+                            <i data-lucide="credit-card" class="absolute right-4 top-4 text-slate-400 w-6 h-6"></i>
+                            <input type="text" id="staff-code" class="w-full pr-14 pl-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-medical-500/20 focus:border-medical-500 transition-all text-slate-800 font-bold text-center text-xl tracking-widest" placeholder="XXXX">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-medical-600 hover:bg-medical-700 text-white font-bold py-4 rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2 text-lg">
+                        تسجيل الدخول
+                    </button>
+                </form>
+
+                <!-- Admin Form -->
+                <form id="form-admin" onsubmit="App.handleLogin(event, 'admin')" class="space-y-6 hidden">
+                    <div class="text-center mb-6">
+                        <h3 class="text-xl font-bold text-slate-800">لوحة الإدارة</h3>
+                        <p class="text-slate-500 text-sm">أدخل بيانات المدير للمتابعة</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-600 mb-2">اسم المستخدم</label>
+                        <input type="text" id="admin-user" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-600 mb-2">كلمة المرور</label>
+                        <input type="password" id="admin-pass" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    </div>
+                    <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-xl shadow-lg transition-all">
+                        دخول المدير
+                    </button>
+                </form>
+
+                <div class="mt-8 text-center border-t border-slate-100 pt-6">
+                    <p class="text-xs text-slate-400 font-mono font-medium">Powered by Alzoz OS</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP LAYOUT -->
+    <div id="app-layout" class="flex h-screen hidden">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-white border-l border-slate-200 h-screen flex flex-col shadow-xl z-20">
+            <div class="p-6 border-b border-slate-100 flex flex-col items-center text-center">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="bg-medical-600 text-white rounded-lg p-2 shadow-md">
+                        <i data-lucide="activity" class="w-6 h-6"></i>
+                    </div>
+                    <div class="text-right">
+                        <h1 class="font-bold leading-tight text-lg text-slate-800" id="sidebar-hospital-name">مستشفى الرازي</h1>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+                <a onclick="App.navigate('dashboard')" id="nav-dashboard" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> <span>لوحة التحكم</span>
+                </a>
+                <a onclick="App.navigate('inventory')" id="nav-inventory" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer">
+                    <i data-lucide="package" class="w-5 h-5"></i> <span>إدارة الأصناف</span>
+                </a>
+                <a onclick="App.navigate('incoming')" id="nav-incoming" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer">
+                    <i data-lucide="arrow-down-to-line" class="w-5 h-5"></i> <span>استلام طلبية</span>
+                </a>
+                <a onclick="App.navigate('outgoing')" id="nav-outgoing" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer">
+                    <i data-lucide="arrow-up-from-line" class="w-5 h-5"></i> <span>صرف منتجات</span>
+                </a>
+                <a onclick="App.navigate('logs')" id="nav-logs" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer">
+                    <i data-lucide="history" class="w-5 h-5"></i> <span>سجل الحركات</span>
+                </a>
+                <a onclick="App.navigate('reports')" id="nav-reports" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer">
+                    <i data-lucide="file-text" class="w-5 h-5"></i> <span>التقارير</span>
+                </a>
+                <div id="admin-links" class="hidden pt-4 mt-2 border-t border-slate-100">
+                    <a onclick="App.navigate('settings')" id="nav-settings" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer">
+                        <i data-lucide="settings" class="w-5 h-5"></i> <span>إعدادات النظام</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-slate-100">
+                <button onclick="App.logout()" class="flex items-center gap-3 px-4 py-3 w-full text-red-500 hover:bg-red-50 rounded-xl transition-colors font-bold">
+                    <i data-lucide="log-out" class="w-5 h-5"></i> <span>تسجيل خروج</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-slate-50">
+            <!-- Header -->
+            <header id="header-bar" class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shadow-sm shrink-0 z-10">
+                <h2 id="page-title" class="text-2xl font-bold text-slate-800">لوحة التحكم</h2>
+                <div class="flex items-center gap-6">
+                    <div class="text-left font-mono" dir="ltr">
+                        <div id="clock-time" class="text-xl font-bold text-slate-800">00:00</div>
+                        <div id="clock-date" class="text-xs text-slate-500 uppercase">DATE</div>
+                    </div>
+                    <div class="flex items-center gap-3 pr-6 border-r border-slate-200">
+                        <div class="text-left hidden md:block">
+                            <p id="user-name-display" class="text-sm font-bold text-slate-800">User</p>
+                            <p id="user-role-display" class="text-xs text-slate-500 capitalize">Role</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-medical-600 text-white flex items-center justify-center font-bold text-lg shadow-md">
+                            <span id="user-initial">U</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Page Area -->
+            <div id="main-content" class="flex-1 overflow-auto p-8 relative">
+                
+                <!-- 1. DASHBOARD -->
+                <div id="page-dashboard" class="page-section">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <!-- Stats Cards injected by JS -->
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-center gap-4">
+                            <h3 class="font-bold text-lg text-slate-800 mb-2">إجراءات سريعة</h3>
+                            <button onclick="App.navigate('incoming')" class="flex items-center justify-between p-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl transition-colors w-full font-bold">استلام طلبية <i data-lucide="arrow-down-left"></i></button>
+                            <button onclick="App.navigate('outgoing')" class="flex items-center justify-between p-4 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-xl transition-colors w-full font-bold">صرف منتجات <i data-lucide="arrow-up-right"></i></button>
+                            <button onclick="App.navigate('reports')" class="flex items-center justify-between p-4 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl transition-colors w-full font-bold">التقارير <i data-lucide="file-text"></i></button>
+                        </div>
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <h3 class="font-bold text-lg text-slate-800 mb-4">أحدث الحركات</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-right" id="dashboard-tx-table">
+                                    <thead class="bg-slate-50 text-slate-500"><tr><th class="p-3">النوع</th><th class="p-3">الصنف</th><th class="p-3">الكمية</th><th class="p-3">الوقت</th></tr></thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. INVENTORY -->
+                <div id="page-inventory" class="page-section hidden">
+                    <div class="flex justify-between items-center mb-6 no-print">
+                        <div class="flex gap-2">
+                             <input type="text" id="inv-search" onkeyup="App.renderInventory()" placeholder="بحث باسم الصنف أو الكود..." class="border border-slate-200 rounded-xl px-4 py-2 w-64 focus:outline-none focus:ring-2 focus:ring-medical-500">
+                        </div>
+                        <button onclick="App.openItemModal()" class="bg-medical-600 text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-medical-700 shadow-lg">
+                            <i data-lucide="plus"></i> إضافة صنف
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <table class="w-full text-right">
+                            <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                                <tr><th class="p-5">الكود</th><th class="p-5">الاسم</th><th class="p-5">الفئة</th><th class="p-5">الرصيد</th><th class="p-5">الحد الأدنى</th><th class="p-5 w-32 no-print">إجراءات</th></tr>
+                            </thead>
+                            <tbody id="inventory-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. INCOMING -->
+                <div id="page-incoming" class="page-section hidden">
+                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                                <h3 class="font-bold text-lg mb-4 text-emerald-800 flex items-center gap-2"><i data-lucide="check-circle"></i> بيانات التوريد</h3>
+                                <div class="grid grid-cols-2 gap-4 mb-4">
+                                    <input type="text" id="inc-supplier" placeholder="اسم المورد" class="border p-3 rounded-xl w-full bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <input type="text" id="inc-order" placeholder="رقم الفاتورة" class="border p-3 rounded-xl w-full bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-100">
+                                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                                        <div class="md:col-span-2">
+                                            <label class="block text-sm font-bold text-emerald-700 mb-1">الصنف</label>
+                                            <select id="inc-item-select" class="w-full p-3 rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-bold text-emerald-700 mb-1">الكمية</label>
+                                            <input type="number" id="inc-qty" min="1" class="w-full p-3 rounded-xl border focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        </div>
+                                        <button onclick="App.addToCart('IN')" class="bg-emerald-600 text-white p-3 rounded-xl font-bold hover:bg-emerald-700">إضافة</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-lg border border-emerald-100 flex flex-col h-fit">
+                            <h3 class="font-bold text-lg mb-4">أصناف الطلبية</h3>
+                            <div id="inc-cart-list" class="space-y-3 mb-6 max-h-64 overflow-y-auto"></div>
+                            <button onclick="App.submitTransaction('IN')" class="w-full bg-slate-900 text-white py-3 rounded-xl font-bold hover:bg-slate-800">حفظ واستلام</button>
+                        </div>
+                     </div>
+                </div>
+
+                <!-- 4. OUTGOING -->
+                <div id="page-outgoing" class="page-section hidden">
+                    <div class="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-xl shadow-slate-200 border border-slate-100">
+                        <div class="flex items-center gap-3 mb-8 pb-6 border-b border-slate-100">
+                            <div class="bg-amber-100 p-3 rounded-xl text-amber-600"><i data-lucide="arrow-up-right" class="w-8 h-8"></i></div>
+                            <div><h2 class="text-2xl font-bold text-slate-800">صرف مواد</h2><p class="text-slate-500">تسجيل خروج مواد للقسم</p></div>
+                        </div>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">القسم المستلم</label>
+                                <select id="out-dept" class="w-full border p-4 rounded-xl bg-slate-50 text-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="">اختر القسم...</option>
+                                    <option>الطوارئ</option><option>العناية المركزة</option><option>العمليات</option>
+                                    <option>المختبر</option><option>الباطنية</option><option>الجراحة</option>
+                                </select>
+                            </div>
+                            <div class="bg-amber-50 p-6 rounded-2xl border border-amber-100">
+                                <div class="mb-4">
+                                    <label class="block text-sm font-bold text-amber-900 mb-2">الصنف</label>
+                                    <select id="out-item-select" onchange="App.updateStockHint()" class="w-full border p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+                                </div>
+                                <div class="flex gap-4">
+                                    <div class="flex-1">
+                                        <label class="block text-sm font-bold text-amber-900 mb-2">الكمية</label>
+                                        <input type="number" id="out-qty" min="1" class="w-full border p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold text-lg">
+                                    </div>
+                                    <div class="bg-white px-4 py-2 rounded-lg border border-amber-200 text-center w-32">
+                                        <p class="text-xs text-slate-500">الرصيد</p>
+                                        <p id="out-stock-hint" class="text-xl font-bold text-amber-600">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="App.submitTransaction('OUT')" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold text-lg shadow-xl hover:bg-slate-800">تأكيد الصرف</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. LOGS -->
+                <div id="page-logs" class="page-section hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="p-6 border-b border-slate-100 bg-slate-50"><h3 class="font-bold text-slate-800">سجل العمليات</h3></div>
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-white text-slate-500"><tr><th class="p-4">الوقت</th><th class="p-4">العملية</th><th class="p-4">التفاصيل</th><th class="p-4">المستخدم</th></tr></thead>
+                            <tbody id="logs-table-body" class="divide-y divide-slate-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 6. REPORTS -->
+                <div id="page-reports" class="page-section hidden">
+                    <!-- Print Header -->
+                    <div class="hidden print-only mb-8 pb-6 border-b-2 border-slate-800">
+                        <div class="flex justify-between items-start">
+                            <div class="text-right">
+                                <h1 class="text-3xl font-bold text-slate-900 mb-2" id="report-hospital-name">مستشفى الرازي</h1>
+                                <p class="text-slate-600 font-bold text-lg" id="report-subtitle">نظام إدارة المخزون</p>
+                            </div>
+                            <div class="text-left"><p class="font-bold">تاريخ التقرير</p><p id="report-date"></p></div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-6 no-print">
+                        <div class="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200">
+                            <button onclick="App.setReportType('inventory')" id="btn-rep-inv" class="px-6 py-2 rounded-lg font-bold text-medical-700 bg-slate-100">جرد المخزون</button>
+                            <button onclick="App.setReportType('transactions')" id="btn-rep-tx" class="px-6 py-2 rounded-lg font-bold text-slate-500">سجل الحركات</button>
+                        </div>
+                        <button onclick="window.print()" class="bg-slate-800 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg flex items-center gap-2"><i data-lucide="printer"></i> طباعة</button>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 min-h-[500px]">
+                        <table class="w-full text-right text-sm border-collapse">
+                            <thead class="bg-slate-100 text-slate-800" id="report-thead"></thead>
+                            <tbody id="report-tbody"></tbody>
+                        </table>
+                        <div class="mt-8 pt-8 border-t border-slate-200 text-xs text-slate-400 flex justify-between print-only">
+                            <p>تم استخراج التقرير آلياً</p>
+                            <p>Powered by Alzoz OS</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. SETTINGS (Admin Only) -->
+                <div id="page-settings" class="page-section hidden">
+                     <div class="max-w-4xl mx-auto space-y-8">
+                        <!-- Hospital Info -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+                            <h3 class="font-bold text-lg text-slate-800 mb-6 flex items-center gap-2"><i data-lucide="building" class="text-medical-600"></i> بيانات المؤسسة</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <input type="text" id="set-hosp-name" class="border p-3 rounded-xl w-full" placeholder="اسم المستشفى">
+                                <input type="text" id="set-subtitle" class="border p-3 rounded-xl w-full" placeholder="الوصف الفرعي">
+                            </div>
+                            <button onclick="App.saveSettings()" class="bg-medical-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg">حفظ التغييرات</button>
+                        </div>
+                        
+                        <!-- Staff Manager -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8">
+                            <h3 class="font-bold text-lg text-slate-800 mb-6 flex items-center gap-2"><i data-lucide="users" class="text-blue-600"></i> إدارة الموظفين</h3>
+                            <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100 mb-6 flex gap-4 items-end">
+                                <div class="flex-1"><label class="text-sm font-bold text-slate-600">الاسم</label><input type="text" id="new-staff-name" class="w-full border p-3 rounded-xl"></div>
+                                <div class="w-48"><label class="text-sm font-bold text-slate-600">كود الدخول</label><input type="text" id="new-staff-code" class="w-full border p-3 rounded-xl text-center font-bold tracking-widest"></div>
+                                <button onclick="App.addStaff()" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg">إضافة</button>
+                            </div>
+                            <div id="staff-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                        </div>
+                     </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL (Add/Edit Item) -->
+    <div id="item-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-100">
+            <div class="p-6 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                <h3 class="font-bold text-xl text-slate-800" id="modal-title">بيانات الصنف</h3>
+                <button onclick="App.closeItemModal()" class="w-8 h-8 rounded-full bg-white text-slate-400 hover:text-red-500 flex items-center justify-center shadow-sm">✕</button>
+            </div>
+            <div class="p-8 space-y-4">
+                <input type="hidden" id="item-id">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="text-sm font-bold">الكود</label><input type="text" id="item-code" class="w-full border p-3 rounded-xl bg-slate-50"></div>
+                    <div>
+                        <label class="text-sm font-bold">الفئة</label>
+                        <div class="flex gap-1">
+                             <select id="item-cat" class="w-full border p-3 rounded-xl bg-slate-50"></select>
+                             <button onclick="App.addCategoryPrompt()" class="bg-slate-200 p-3 rounded-xl hover:bg-slate-300">+</button>
+                        </div>
+                    </div>
+                </div>
+                <div><label class="text-sm font-bold">الاسم</label><input type="text" id="item-name" class="w-full border p-3 rounded-xl bg-slate-50"></div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div><label class="text-sm font-bold">الوحدة</label><input type="text" id="item-unit" value="قطعة" class="w-full border p-3 rounded-xl bg-slate-50"></div>
+                    <div><label class="text-sm font-bold">الرصيد</label><input type="number" id="item-qty" value="0" class="w-full border p-3 rounded-xl bg-slate-50"></div>
+                    <div><label class="text-sm font-bold">الحد الأدنى</label><input type="number" id="item-min" value="10" class="w-full border p-3 rounded-xl bg-slate-50"></div>
+                </div>
+                <button onclick="App.saveItem()" class="w-full bg-medical-600 text-white py-3.5 rounded-xl font-bold shadow-lg mt-4 hover:bg-medical-700">حفظ البيانات</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- External JS Logic -->
+    <script src="index.js"></script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
